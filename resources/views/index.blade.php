@@ -895,12 +895,12 @@
                             <div class="zaposleni white-papir text-center py-5 me-3 mb-3 fw-bold">
                                 <span class="text-dark">Milica Veličković</span>
                                 <br>
-                                {{__('index.pripravnik')}}
+                                {{__('index.advokat')}}
                             </div>
                             <div class="zaposleni white-papir text-center py-5 me-3 mb-3 fw-bold">
                                 <span class="text-dark">Nikola Čvorović</span>
                                 <br>
-                                {{__('index.pripravnik')}}
+                                {{__('index.advokat')}}
                             </div>
 
                             <div class="zaposleni white-papir text-center py-5 me-3 mb-3 fw-bold">

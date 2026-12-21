@@ -425,8 +425,15 @@
         <div class="row justify-content-end">
             <div class="col-lg-8 col-md-6">
                 <div class="d-flex align-items-center justify-content-center" style="height: 75px;">
-                    <p class="mb-0">&copy; <a class="text-white border-bottom" href="/">Gotovac & Saradnici</a>. All
-                        Rights Reserved.</p>
+                    <p class="mb-0" style="font-size:13px"> Designed &amp; developed by
+                        <a
+                            href="https://vugagency.com/"
+                            target="_blank"
+                            rel="noopener"
+                            aria-label="VUG Digital Agency - website design and development"
+                        >
+                            VUG Digital Agency
+                        </a></p>
                 </div>
             </div>
         </div>
