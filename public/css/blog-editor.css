@@ -24,7 +24,8 @@ h2 { font-size: 1.6rem; margin: 2rem 0 1rem; }
 h3 { font-size: 1.3rem; margin: 1.6rem 0 .8rem; }
 h2 *, h3 * { font-family: inherit; font-size: inherit; }
 strong, b { font-weight: 600; color: #1e1b16; }
-a { color: #7a5c2e; }
+a { color: #7a5c2e; text-decoration: underline; text-decoration-color: rgba(168, 131, 74, .45); text-underline-offset: 3px; }
+a :is(strong, b, em, i) { color: inherit; }
 ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
 blockquote {
     margin: 1.5rem 0;
@@ -33,5 +34,10 @@ blockquote {
     font-style: italic;
 }
 img { max-width: 100%; height: auto; }
+table { width: 100%; margin: 1.5rem 0; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: .65rem .85rem; border: 1px solid #e3dccd; text-align: left; vertical-align: top; }
+th { background: #0e2442; border-color: #0e2442; color: #f6f0e4; font-family: "Cinzel", "Times New Roman", serif; font-size: .82rem; font-weight: 600; }
+th :is(strong, b, em, i, a) { color: inherit; }
+tbody tr:nth-child(even) td { background: rgba(168, 131, 74, .07); }
 
 .mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before { color: #868e96; }
