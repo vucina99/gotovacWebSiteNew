@@ -2,6 +2,7 @@
 
 
 return[
+    'recaptcha' => 'Please confirm that you are not a robot and try again.',
     'attributes'           => [
         "name" => " 'Your name' ",
         "lastname" => "'Your lastname' ",

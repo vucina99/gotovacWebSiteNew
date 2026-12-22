@@ -21,6 +21,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
+        // No global chunk prefetch: public visitors would otherwise download admin/datepicker code.
     }
 }

@@ -5,15 +5,8 @@
     <title>Kalkulator trudničke naknade | Advokat Gotovac Beograd</title>
     <meta name="twitter:title" content="Kalkulator trudničke naknade | Advokat Gotovac Beograd">
     <meta property="og:title" content="Kalkulator trudničke naknade | Advokat Gotovac Beograd"/>
-
-
-    <meta property="og:keywords"
-          content="kalkulator trudničke naknade, advokat za trudničko bolovanje Beograd, naknada zarade u trudnoći, trudnička naknada obračun, advokatska kancelarija Gotovac i saradnici"/>
     <meta name="keywords" content="kalkulator trudničke naknade, advokat za trudničko bolovanje Beograd, naknada zarade u trudnoći, trudnička naknada obračun, advokatska kancelarija Gotovac">
-
-    <link rel="canonical" href="https://advokatigotovac.com/kalkulator-trudnicke-naknade"/>
-
-    <meta property="og:description"
+<meta property="og:description"
           content="Kalkulator trudničke naknade – advokatska kancelarija Gotovac i saradnici iz Beograda. Brzo i jednostavno izračunajte vašu trudničku naknadu"/>
     <meta name="twitter:description"
           content="Kalkulator trudničke naknade – advokatska kancelarija Gotovac i saradnici iz Beograda. Brzo i jednostavno izračunajte vašu trudničku naknadu">
@@ -25,20 +18,7 @@
 @endsection
 @section("content")
 
-    <div class="container-fluid bg-primary py-5 bg-header" style="margin-bottom: 90px;">
-        <div class="row py-5 h-100">
-            <div class="col-12 pt-lg-5   d-flex align-items-center justify-content-center h-100">
-                <div class="text-center d-flex align-items-center h-100">
-                    <div>
-                        <h1 class="display-4 text-white animated zoomIn">{{__("index.za trudnice")}}</h1>
-                        <a href="/" class="h5 text-white" title="Početna strana">{{__("index.pocetna")}}</a>
-                        <i class="far fa-circle text-white px-2"></i>
-                        <a href="/kontakt" class="h5 text-white" title="Kalkulator za trudničku naknadu">{{__("index.za trudnice")}}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    @include('partials.page-header', ['title' => __("index.za trudnice"), 'crumbs' => [[__("index.za trudnice"), '/kalkulator-trudnicke-naknade']]])
     <!-- Navbar End -->
 
     <!-- Contact Start -->

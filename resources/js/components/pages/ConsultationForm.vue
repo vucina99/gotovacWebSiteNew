@@ -85,7 +85,7 @@ export default {
         <div class="alert alert-success" v-if="successReservation">
             {{ translate['uspesnoZakazivanje'] }}
         </div>
-        <form method="post" action="/contact">
+        <form @submit.prevent="reservation()">
             <div class="row g-3">
                 <div class="col-md-6">
                     <input type="text" name="name" id="name" v-model="data.name"
@@ -144,7 +144,7 @@ export default {
                                         </span></div>
                 </div>
                 <div class="col-12">
-                    <button class="btn btn-primary w-100 py-3" type="button" @click="reservation()">
+                    <button class="btn btn-primary w-100 py-3" type="submit">
                         {{ translate['zakazi termin'] }}
                     </button>
                 </div>

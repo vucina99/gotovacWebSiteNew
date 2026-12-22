@@ -1,72 +1,78 @@
 @extends("content")
 
+@php
+    $seoBase = rtrim(config('seo.base_url'), '/');
+    $article = json_decode(json_encode($post), true);
+    $articleUrl = $seoBase . '/blog/objava/' . $post->slug_sr;
+    $articleTitle = $post->meta_title ?: $article['title'];
+@endphp
 
 @section("seo")
-
-    <title>{{$post->meta_title}} | Advokatska kancelarija Gotovac</title>
-    <meta name="twitter:title" content="{{$post->meta_title}} | Advokatska kancelarija Gotovac">
-    <meta property="og:title" content="{{$post->meta_title}} | Advokatska kancelarija Gotovac"/>
-
-
-    <meta property="og:keywords"
-          content="{{$post->meta_keywords}}"/>
-    <meta name="keywords" content="{{$post->meta_keywords}}">
-
-    <link rel="canonical" href="{{'https://advokatigotovac.com/'.$post->slug_sr}}"/>
-
-    <meta property="og:description"
-          content="{{$post->meta_description}}"/>
-    <meta name="twitter:description"
-          content="{{$post->meta_description}}"/>
-    <meta name="description"
-          content="{{$post->meta_description}}"/>
-    <meta name="category" content="{{$post->category}}">
-
-    <meta name="robots" content="index, follow">
-
+    <title>{{ $articleTitle }} | Advokatska kancelarija Gotovac</title>
+    <meta name="description" content="{{ $post->meta_description }}">
+    <meta property="og:title" content="{{ $articleTitle }} | Advokatska kancelarija Gotovac"/>
+    <meta property="og:description" content="{{ $post->meta_description }}"/>
+    <meta name="twitter:title" content="{{ $articleTitle }} | Advokatska kancelarija Gotovac">
+    <meta name="twitter:description" content="{{ $post->meta_description }}"/>
+    @if($post->meta_keywords)
+        <meta name="keywords" content="{{ $post->meta_keywords }}">
+    @endif
+    <meta property="article:published_time" content="{{ \Carbon\Carbon::parse($post->date)->toIso8601String() }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
 @endsection
+
+@section('canonical', $articleUrl)
+@section('og_type', 'article')
+@section('og_image', $article['image']['path'] ?? ($seoBase . '/img/social-media-image.jpg'))
+
+@push('schema')
+    @php
+        $articleSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'headline' => $article['title'],
+            'description' => $post->meta_description,
+            'image' => $article['image']['path'] ?? null,
+            'datePublished' => \Carbon\Carbon::parse($post->date)->toIso8601String(),
+            'dateModified' => \Carbon\Carbon::parse($post->updated_at ?? $post->date)->toIso8601String(),
+            'author' => ['@type' => 'Person', 'name' => 'Vladan Gotovac'],
+            'publisher' => ['@type' => 'LegalService', 'name' => 'Advokatska kancelarija Gotovac & Saradnici', 'url' => $seoBase . '/'],
+            'mainEntityOfPage' => $articleUrl,
+            'inLanguage' => app()->getLocale(),
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@endpush
+
 @section("content")
-    <div class="container-fluid bg-primary py-5 bg-header" style="margin-bottom: 90px;">
-        <div class="row py-5 h-100">
-            <div class="col-12 pt-lg-5   d-flex align-items-center justify-content-center h-100">
-                <div class="text-center d-flex align-items-center h-100">
-                    <div>
-                        <h1 class="display-4 text-white animated zoomIn">{{__("index.blog objava")}}</h1>
-                        <a href="/" class="h5 text-white" title="Početna strana">{{__("index.pocetna")}}</a>
-                        <i class="far fa-circle text-white px-2"></i>
-                        <a href="/blog" class="h5 text-white" title="Vratite se na blog objave">{{__("index.blog")}}</a>
-                        <i class="far fa-circle text-white px-2"></i>
-                        <a href="/kontakt" class="h5 text-white" title="Blog objava: {{$post->title_sr}}">{{__("index.blog objava")}}</a>
-                    </div>
+
+    @include('partials.page-header', ['title' => $article['title'], 'crumbs' => [[__("index.blog"), '/blog'], [$article['title'], '/blog/objava/' . $post->slug_sr]]])
+
+    <div class="container pb-5">
+        <div class="row g-5">
+            <article class="col-lg-8">
+                <div class="article-meta">
+                    <span><i class="far fa-calendar-alt" aria-hidden="true"></i><time datetime="{{ \Carbon\Carbon::parse($post->date)->toDateString() }}">{{ $article['date'] }}</time></span>
+                    <span><i class="far fa-user" aria-hidden="true"></i>Vladan Gotovac</span>
+                    @if(!empty($article['category']))
+                        <span><i class="bi bi-bookmark" aria-hidden="true"></i>{{ $article['category'] }}</span>
+                    @endif
                 </div>
-            </div>
+                @if(!empty($article['image']['path']))
+                    <figure class="article-cover">
+                        <img src="{{ $article['image']['path'] }}" class="img-fluid" decoding="async"
+                             alt="{{ $article['image']['alt'] ?: $article['title'] }}">
+                    </figure>
+                @endif
+                <div class="article-body allTextBackground">
+                    {!! $article['content'] !!}
+                </div>
+            </article>
+
+            <blog-sidebar :translate="@js(__('index'))" locale="{{ app()->getLocale() }}"
+                          :blog_categories="{{ json_encode($blogCategories) }}"></blog-sidebar>
         </div>
     </div>
-
-    <!-- Navbar End -->
-
-
-    <!-- Full Screen Search Start -->
-    <div class="modal fade" id="searchModal" tabindex="-1">
-        <div class="modal-dialog modal-fullscreen">
-            <div class="modal-content" style="background: rgba(9, 30, 62, .7);">
-                <div class="modal-header border-0">
-                    <button type="button" class="btn bg-white btn-close" data-bs-dismiss="modal"
-                            aria-label="Close"></button>
-                </div>
-                <div class="modal-body d-flex align-items-center justify-content-center">
-                    <div class="input-group" style="max-width: 600px;">
-                        <input type="text" class="form-control bg-transparent border-primary p-3"
-                               placeholder="Type search keyword">
-                        <button class="btn btn-primary px-4"><i class="bi bi-search"></i></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Full Screen Search End -->
-
-    <blog-post :post="{{json_encode($post)}}" :blog_categories="{{json_encode($blogCategories)}}" locale="{{app()->getLocale()}}" :translate="@js(__('index'))"> </blog-post>
 
     @include("sections.insurances")
 @endsection

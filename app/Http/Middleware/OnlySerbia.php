@@ -20,5 +20,6 @@ class OnlySerbia
             abort(403);
         }
 
+        return $next($request);
     }
 }

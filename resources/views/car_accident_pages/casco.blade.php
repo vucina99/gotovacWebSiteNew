@@ -5,14 +5,8 @@
     <title>Kasko štete | Advokat Gotovac Beograd</title>
     <meta name="twitter:title" content="Kasko štete | Advokat Gotovac Beograd">
     <meta property="og:title" content="Kasko štete | Advokat Gotovac Beograd"/>
-
-    <meta property="og:keywords"
-          content="kasko štete, kasko osiguranje Srbija, advokat za kasko, kasko osiguranje Beograd, naknada kasko štete, kasko totalna šteta, odbijena kasko isplata"/>
     <meta name="keywords" content="kasko štete, kasko osiguranje Srbija, advokat za kasko, kasko osiguranje Beograd, naknada kasko štete, kasko totalna šteta, odbijena kasko isplata">
-
-    <link rel="canonical" href="https://advokatigotovac.com/kasko-stete"/>
-
-    <meta property="og:description"
+<meta property="og:description"
           content="Kasko štete – advokatska kancelarija Gotovac Beograd. Zaštita vaših prava kod kasko osiguranja, totalne štete i odbijenih isplata. Stručna pomoć za punu naknadu"/>
     <meta name="twitter:description"
           content="Kasko štete – advokatska kancelarija Gotovac Beograd. Zaštita vaših prava kod kasko osiguranja, totalne štete i odbijenih isplata. Stručna pomoć za punu naknadu">
@@ -24,69 +18,15 @@
 @endsection
 @section("content")
 
-    <div class="container-fluid bg-primary py-5 bg-header" style="margin-bottom: 90px;">
-        <div class="row py-5 h-100">
-            <div class="col-12 pt-lg-5   d-flex align-items-center justify-content-center h-100">
-                <div class="text-center d-flex align-items-center h-100">
-                    <div>
-                        <h1 class="display-4 text-white animated zoomIn">{{ __("index.kasko stete") }}</h1>
-                        <a href="/" class="h5 text-white" title="Početna strana">{{__("index.pocetna")}}</a>
-                        <i class="far fa-circle text-white px-2"></i>
-                        <a href="/kasko-stete" class="h5 text-white" title="Kasko štete">{{ __("index.kasko stete") }}</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Navbar End -->
+    @include('partials.page-header', ['title' => __("index.kasko stete"), 'crumbs' => [[__("index.kasko stete"), '/kasko-stete']]])
 
-    <!-- Contact Start -->
-    <div class="container-fluid py-5 pt-0 wow contact-container fadeInUp" data-wow-delay="0.1s">
-        <div class="container py-0 pt-0">
-
-            <br>
-
-            <div class="container ">
-                <div class="row g-5">
-                    <!-- Blog list Start -->
-                    <div class="col-lg-8 ">
-                        <div class="row g-5">
-                            <div class="section-title saobracajke position-relative pb-3 " style="max-width: 600px;">
-                                <h2 class="pt-2">{{ __("index.kasko stete") }}</h2>
-                            </div>
-                            <div class="w-100">
-                                <img src="{{asset("img/pages/kasko.jpg")}}"  alt="Oštećen automobil nakon manjeg sudara, prikaz kasko štete"
-                                     title="Kasko šteta – naknada za oštećenja na vašem vozilu" class="img-fluid">
-                            </div>
-
-                                {!! __("pages.kasko stete strana")  !!}
-
-                            <p class="fst-italic text-primary"> <i class="bi text-primary bi-info-circle"></i> {{ __("index.copy") }}</p>
-                        </div>
-                    </div>
-                    <!-- Blog list End -->
-
-                    <!-- Sidebar Start -->
-                    <div class="col-lg-4">
-
-                        <!-- Category Start -->
-                        @include("car_accident_pages.navigation")
-
-                    </div>
-
-                    <br>
-
-                </div>
-            </div>
-
-
-        </div>
-    </div>
-    <!-- Contact End -->
-
-
-    <!-- Vendor Start -->
-    @include("sections.insurances")
-    <!-- Vendor End -->
+    @include('partials.service-page', [
+        'title' => __("index.kasko stete"),
+        'image' => 'img/opt/pages/kasko.webp',
+        'width' => 1000,
+        'height' => 533,
+        'alt' => 'Oštećen automobil nakon manjeg sudara, prikaz kasko štete',
+        'content' => 'pages.kasko stete strana',
+    ])
 
 @endsection

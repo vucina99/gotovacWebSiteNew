@@ -39,6 +39,9 @@ class BlogController extends Controller
     {
 
         $blogCategoryAll =  BlogCategory::all();
+        if (!empty($selectedCategory) && !$blogCategoryAll->contains('slug', $selectedCategory)) {
+            abort(404);
+        }
         $blogCategory = BlogCategoryResource::collection($blogCategoryAll);
 
         $blogs = $this->blogList->getData($selectedCategory , request());
@@ -125,7 +128,9 @@ class BlogController extends Controller
     public function post($slug)
     {
 
-        $findPost =  Blog::where("slug_sr", $slug)->orWhere("slug_en" , $slug)->activeBlog()->firstOrFail();
+        $findPost =  Blog::where(function ($query) use ($slug) {
+            $query->where("slug_sr", $slug)->orWhere("slug_en", $slug);
+        })->activeBlog()->firstOrFail();
         $blogCategoryAll =  BlogCategory::all();
         $blogCategory = BlogCategoryResource::collection($blogCategoryAll);
 

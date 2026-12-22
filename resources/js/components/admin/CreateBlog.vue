@@ -3,6 +3,46 @@ import Editor from "@tinymce/tinymce-vue";
 import {API_KEY} from '@/config';
 import axios from "axios";
 
+/* Blog text must always look the same: one font, fixed paragraph and heading sizes.
+   Authors only pick structure (paragraph / heading / subheading, bold, italic, lists, links,
+   alignment); pasted Word / Google Docs formatting is cleaned on the way in. */
+function renameTag(el, tag) {
+    const next = el.ownerDocument.createElement(tag);
+    if (el.style && el.style.textAlign) next.style.textAlign = el.style.textAlign;
+    while (el.firstChild) next.appendChild(el.firstChild);
+    el.parentNode.replaceChild(next, el);
+    return next;
+}
+function unwrap(el) {
+    while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+    el.parentNode.removeChild(el);
+}
+function normalizeBlogHtml(root) {
+    root.querySelectorAll("h1").forEach(el => renameTag(el, "h2"));
+    root.querySelectorAll("h4, h5, h6").forEach(el => renameTag(el, "h3"));
+    root.querySelectorAll("font").forEach(unwrap);
+    root.querySelectorAll("*").forEach(el => {
+        const align = el.style ? el.style.textAlign : "";
+        ["style", "class", "face", "size", "color", "lang"].forEach(attr => el.removeAttribute(attr));
+        if (align) el.style.textAlign = align;
+    });
+    root.querySelectorAll("span").forEach(el => { if (!el.attributes.length) unwrap(el); });
+}
+const editorInit = {
+    min_height: 570,
+    language: "hr",
+    menubar: false,
+    plugins: "paste lists link autolink",
+    toolbar: "undo redo | formatselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist | blockquote link unlink | removeformat",
+    block_formats: "Paragraf=p; Naslov=h2; Podnaslov=h3",
+    // only alignment may be stored inline; fonts, sizes and colours are never kept
+    valid_styles: { "*": "text-align" },
+    invalid_elements: "font,style,script",
+    paste_postprocess: (plugin, args) => normalizeBlogHtml(args.node),
+    content_css: "/css/blog-editor.css",
+    branding: false,
+};
+
 export default {
     name: "CreateBlog",
     props: ['categories'],
@@ -12,6 +52,7 @@ export default {
     data() {
         return {
             api: API_KEY,
+            editorInit,
             validationErros: [],
             blog: {
                 title: "",
@@ -190,15 +231,7 @@ export default {
 
                             <editor
                                 :api-key="api"
-                                :init="{
-                                                            min_height: 570,
-                                                            selector: '#textarea_blog',  // change this value according to your HTML
-                                                              language: 'hr',
-                                                                  content_style: `
-                                                              .mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {
-                                                                  color: #868e96;
-                                                              } `
-                                                        }"
+                                :init="editorInit"
                                 v-model="blog.content" @focus="onInputFocus" @blur="onInputBlur"
                                 id="content_en"
                                 placeholder="Ovde upisati sadržaj blog objave na SRPSKOM."
@@ -210,16 +243,7 @@ export default {
 
                             <editor
                                 :api-key="api"
-                                :init="{
-                                                            min_height: 570,
-                                                            selector: '#textarea_blog_en',  // change this value according to your HTML
-                                                              language: 'hr',
-                                                                  content_style: `
-                                                              .mce-content-body[data-mce-placeholder]:not(.mce-visualblocks)::before {
-                                                                  color: #868e96;
-                                                              }
-                                                              `
-                                                        }"
+                                :init="editorInit"
                                 v-model="blog.content_en" @focus="onInputFocus" @blur="onInputBlur"
                                 id="content"
                                 placeholder="Ovde upisati sadržaj blog objave na ENGLESKOM."

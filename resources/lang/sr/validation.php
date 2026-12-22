@@ -60,6 +60,7 @@ return [
     'numeric'              => 'Polje :attribute mora biti broj.',
     'regex'                => 'Format polja :attribute nije validan.',
     'required'             => 'Polje :attribute je obavezno.',
+    'recaptcha'            => 'Potvrdite da niste robot i pokušajte ponovo.',
     'required_if'          => 'Polje :attribute je potrebno kada polje :other sadrži :value.',
     'required_unless'      => 'The :attribute field is required unless :other is in :values.',
     'required_with'        => 'Polje :attribute je potrebno kada polje :values je prisutan.',

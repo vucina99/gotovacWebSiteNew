@@ -15,11 +15,11 @@ export default {
             const path = window.location.pathname;
             let query = new URLSearchParams(window.location.search);
             query.set("search", this.searchText);
+            query.delete("page");
             window.location.href = `/blog?${query.toString()}`;
         },
         getLastBlogsPost(){
             axios.get(`/blog/recent/posts`).then(({data}) => {
-                console.log(data.data);
                 this.lastBlogs = data.data;
             }).catch((error) => {
                 window.loader(false)
@@ -39,10 +39,10 @@ export default {
     <div class="col-lg-4">
         <!-- Search Form Start -->
         <div class="mb-5 wow slideInUp" data-wow-delay="0.1s">
-            <div class="input-group">
-                <input type="text" class="form-control p-3" v-model="searchText" :placeholder="translate.pretraga">
-                <button class="btn btn-primary px-4" @click="searchBlogs()"><i class="bi bi-search"></i></button>
-            </div>
+            <form class="input-group" role="search" @submit.prevent="searchBlogs()">
+                <input type="search" class="form-control p-3" v-model="searchText" :placeholder="translate.pretraga" :aria-label="translate.pretraga">
+                <button class="btn btn-primary px-4" type="submit" :aria-label="translate.pretraga"><i class="bi bi-search" aria-hidden="true"></i></button>
+            </form>
         </div>
         <!-- Search Form End -->
 
@@ -65,7 +65,7 @@ export default {
                 <h3 class="mb-0">{{translate.poslednji}}</h3>
             </div>
             <div class="d-flex w-100 rounded  lastBlogs-div overflow-hidden mb-3" v-if="lastBlogs.length > 0" v-for="(blog, index) in lastBlogs" :key="blog">
-                <img class="img-fluid lastBlogs" :src="blog.image.path"   :alt="'Nedavni blog - ' + blog.title ">
+                <img class="img-fluid lastBlogs" loading="lazy" decoding="async" :src="blog.image.path"   :alt="'Nedavni blog - ' + blog.title ">
                 <a :href="'/blog/objava/' + blog.slug" class="h5 fw-semi-bold d-flex align-items-center bg-light px-3 mb-0 w-100"  :title="'Nedavni blog - ' + blog.title ">
                     {{blog.title}}
                 </a>

@@ -1,75 +1,78 @@
 // resources/js/app.js
-import { createApp } from 'vue';
-
-import ExampleComponent from "./components/ExampleComponent.vue";
-import TarifaTable from "@/components/pages/TarifaTable.vue";
-import ConsultationForm from "@/components/pages/ConsultationForm.vue";
-import VueDatePicker from '@vuepic/vue-datepicker';
-import '@vuepic/vue-datepicker/dist/main.css';
-import BookedOnlineConsultation from "@/components/admin/BookedOnlineConsultation.vue";
+// Vue is mounted only on the elements that actually contain Vue components ("islands"),
+// so the server-rendered Blade content is never recompiled or re-rendered by Vue.
+import { createApp, defineAsyncComponent } from 'vue';
 import VueSweetalert2 from 'vue-sweetalert2';
-import 'sweetalert2/dist/sweetalert2.min.css';
 import { showErrorSwal, showErrorSwalWithText, showSuccessSwal } from './swalHelper';
-import ContactOffice from "@/components/pages/ContactOffice.vue";
-import BlogCategory from "@/components/admin/BlogCategory.vue";
-import CreateBlog from "@/components/admin/CreateBlog.vue";
-import AdminBlogList from "@/components/admin/AdminBlogList.vue";
-import BlogList from "@/components/pages/BlogList.vue";
-import BlogPost from "@/components/pages/BlogPost.vue";
-import NewBlogList from "@/components/pages/NewBlogList.vue";
-import MaternityCalculator from "@/components/pages/MaternityCalculator.vue";
 
-// 1) Kreiraj app
-const app = createApp({});
+// Tag name -> lazily loaded component (each one becomes its own chunk)
+const components = {
+    'tariff-table': () => import('@/components/pages/TarifaTable.vue'),
+    'consultation-form': () => import('@/components/pages/ConsultationForm.vue'),
+    'booked-online-consultation': () => import('@/components/admin/BookedOnlineConsultation.vue'),
+    'blog-category': () => import('@/components/admin/BlogCategory.vue'),
+    'create-blog': () => import('@/components/admin/CreateBlog.vue'),
+    'admin-blog-list': () => import('@/components/admin/AdminBlogList.vue'),
+    'blog-list': () => import('@/components/pages/BlogList.vue'),
+    'new-blog-list': () => import('@/components/pages/NewBlogList.vue'),
+    'maternity-calculator': () => import('@/components/pages/MaternityCalculator.vue'),
+    'blog-sidebar': () => import('@/components/pages/BlogListFilterAndSort.vue'),
+};
 
-// 2) Globalni registri
-app.component('example-component', ExampleComponent);
-app.component('tariff-table', TarifaTable);
-app.component('consultation-form', ConsultationForm);
-app.component('booked-online-consultation', BookedOnlineConsultation);
-app.component('contact-office', ContactOffice);
-app.component('blog-category', BlogCategory);
-app.component('create-blog', CreateBlog);
-app.component('admin-blog-list', AdminBlogList);
-app.component('blog-list', BlogList);
-app.component('new-blog-list', NewBlogList);
-app.component('maternity-calculator', MaternityCalculator);
-app.component('blog-post', BlogPost);
-app.component('VueDatePicker', VueDatePicker);
+// Components that use the date picker register it globally
+const needsDatePicker = ['consultation-form', 'booked-online-consultation'];
 
-// 3) SweetAlert
-const options = { confirmButtonColor: '#004591', cancelButtonColor: '#004591' };
-app.use(VueSweetalert2, options);
-
-// 4) Global helpers
-app.config.globalProperties.$showErrorSwal = showErrorSwal;
-app.config.globalProperties.$showErrorSwalWithText = showErrorSwalWithText;
-app.config.globalProperties.$showSuccessSwal = showSuccessSwal;
-app.config.globalProperties.$user = window.user;
-
-// 5) Loader (radi i bez jQuery-a)
+// Loader (works with or without jQuery)
 window.loader = function (on) {
     const el = document.getElementById('spinner');
     if (!el) return;
-    if (typeof window.$ === 'function') {
-        on ? window.$(el).addClass('show') : window.$(el).removeClass('show');
-    } else {
-        el.classList.toggle('show', !!on);
-    }
+    el.classList.toggle('show', !!on);
 };
 
-// 6) Mount na #app
-const root = document.getElementById('app');
-if (root) {
-    app.mount(root);
+async function mountIsland(tag, host) {
+    // Wrap the component tag so its attributes are compiled as an in-DOM template
+    const wrapper = document.createElement('div');
+    wrapper.className = 'vue-island';
+    host.parentNode.insertBefore(wrapper, host);
+    wrapper.appendChild(host);
 
-    // 7) POSLE mount-a: re-init UI plugina (definisano u public/js/main.js)
-    if (typeof window.templateInit === 'function') {
-        window.templateInit();
-        // mali „kick“ za slučaj lazy slika/fontova/tabova
-        setTimeout(() => window.templateInit && window.templateInit(), 50);
-        window.addEventListener('load', () => window.templateInit && window.templateInit());
+    // SweetAlert styles are only needed once a component is on the page (keeps them off the critical path)
+    import('sweetalert2/dist/sweetalert2.min.css');
+
+    const app = createApp({});
+    app.component(tag, defineAsyncComponent(components[tag]));
+
+    if (needsDatePicker.includes(tag)) {
+        const [{ default: VueDatePicker }] = await Promise.all([
+            import('@vuepic/vue-datepicker'),
+            import('@vuepic/vue-datepicker/dist/main.css'),
+        ]);
+        app.component('VueDatePicker', VueDatePicker);
     }
-} else {
-    console.warn('[Vue] #app nije pronađen.');
+
+    app.use(VueSweetalert2, { confirmButtonColor: '#0e2442', cancelButtonColor: '#0e2442' });
+    app.config.globalProperties.$showErrorSwal = showErrorSwal;
+    app.config.globalProperties.$showErrorSwalWithText = showErrorSwalWithText;
+    app.config.globalProperties.$showSuccessSwal = showSuccessSwal;
+    app.config.globalProperties.$user = window.user;
+
+    app.mount(wrapper);
+}
+
+const pending = [];
+Object.keys(components).forEach((tag) => {
+    document.querySelectorAll(tag).forEach((host) => {
+        // Skip tags nested inside another island (they belong to that component)
+        if (host.parentElement && host.parentElement.closest('.vue-island')) return;
+        pending.push(mountIsland(tag, host));
+    });
+});
+
+if (pending.length) {
+    Promise.all(pending).then(() => {
+        // Re-run the light template helpers (reveal, carousels) for Vue-rendered markup
+        const refresh = () => window.templateInit && window.templateInit();
+        setTimeout(refresh, 150);
+        setTimeout(refresh, 800);
+    });
 }

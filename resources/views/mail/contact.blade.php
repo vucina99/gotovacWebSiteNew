@@ -30,6 +30,7 @@
                                     <hr>
                                     <p><strong>Ime  pošiljaoca:</strong> {{ $name }} </p>
                                     <p><strong>Email pošiljaoca:</strong> {{ $email }}</p>
+                                    <p><strong>Naslov poruke:</strong> {{ $lastName }}</p>
                                     <p><strong>Poruka pošiljaoca:</strong><br> {{ $userMessage }}</p>
 
                                 </td>
